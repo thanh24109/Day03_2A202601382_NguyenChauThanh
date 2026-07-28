@@ -78,6 +78,22 @@ def run_baseline_chatbot(user_query: str, provider):
     return response
 
 
+def run_baseline_chatbot_api(user_query: str, provider):
+    """
+    Chatbot gốc trả về dạng dict cho API tiêu thụ.
+    """
+    response = provider.generate(user_query, system_prompt=CHATBOT_BASELINE_PROMPT)
+    return {
+        "final_answer": response,
+        "steps": [{
+            "step": 1,
+            "type": "final",
+            "thought": "Dùng kiến thức có sẵn (không tool).",
+            "final_answer": response
+        }]
+    }
+
+
 # ===========================================================================
 # 🧠 DEMO 2: REACT AGENT LOOP (Có Tool — Thought → Action → Observation)
 # ===========================================================================
@@ -224,6 +240,74 @@ def run_react_agent(user_query: str, provider):
     print(f"\n{'─' * 60}")
     print(f"📊 Thống kê: Tool calls = {tool_call_count} | LLM calls = {llm_call_count} | Bước = {step}")
     return final_answer
+
+
+def run_react_agent_api(user_query: str, provider):
+    """
+    Vòng lặp ReAct Agent trả về dữ liệu có cấu trúc (JSON) để API tiêu thụ.
+    """
+    conversation_history = f"{REACT_SYSTEM_PROMPT}\n\nCâu hỏi: {user_query}\n"
+    steps = []
+    final_answer = None
+
+    for step_num in range(1, MAX_ITERATIONS + 1):
+        llm_output = provider.generate(conversation_history)
+        
+        # Parse Final Answer
+        final_answer_match = _parse_final_answer(llm_output)
+        if final_answer_match:
+            thought = _parse_thought(llm_output)
+            steps.append({
+                "step": step_num,
+                "type": "final",
+                "thought": thought,
+                "final_answer": final_answer_match
+            })
+            final_answer = final_answer_match
+            break
+
+        # Parse Action
+        tool_name, args = _parse_action(llm_output)
+        thought = _parse_thought(llm_output)
+        
+        step_data = {
+            "step": step_num,
+            "type": "action",
+            "thought": thought,
+            "action": f"{tool_name}{args}" if tool_name else "LỖI PARSE",
+            "observation": ""
+        }
+
+        if tool_name is None:
+            observation = "LỖI PARSE: Không tìm thấy lệnh Action hợp lệ trong output."
+        elif tool_name not in AVAILABLE_TOOLS:
+            observation = f"LỖI: Tool '{tool_name}' không tồn tại trong hệ thống."
+        else:
+            try:
+                observation = AVAILABLE_TOOLS[tool_name](*args)
+            except Exception as e:
+                observation = f"LỖI GỌI TOOL: Tham số không khớp — {str(e)}"
+
+        step_data["observation"] = observation
+        steps.append(step_data)
+
+        # Cập nhật lịch sử
+        conversation_history += f"\n{llm_output}\nObservation: {observation}\n"
+
+    else:
+        # Hết vòng lặp
+        final_answer = GUARDRAIL_FALLBACK_MESSAGE
+        steps.append({
+            "step": MAX_ITERATIONS + 1,
+            "type": "guardrail",
+            "thought": "Đã đạt giới hạn số bước.",
+            "final_answer": final_answer
+        })
+
+    return {
+        "final_answer": final_answer,
+        "steps": steps
+    }
 
 
 # ===========================================================================
