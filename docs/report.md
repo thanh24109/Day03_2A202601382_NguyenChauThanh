@@ -4,7 +4,7 @@
 **Sinh viên**: Nguyễn Châu Thành — MSSV: 2A202601382  
 **Môn**: Lab 03 · VinUni AI Codelab × GDGoC
 
-> 🕐 Cập nhật lần cuối: 2026-07-28 23:32
+> 🕐 Cập nhật lần cuối: 2026-07-28 23:36
 
 ---
 
@@ -42,9 +42,9 @@
 
 | Mốc | Nội dung yêu cầu | Nội dung đã làm | Trạng thái |
 |:----|:----------------|:----------------|:----------:|
-| **Mốc 1** | Chạy `python src/app.py` kiểm tra môi trường | _(chưa có)_ | ⏳ Chưa làm |
-| **Mốc 2** | `git pull` → lắp `run_baseline_chatbot()`, chạy thử | _(chưa có)_ | ⏳ Chưa làm |
-| **Mốc 3** | `git pull` → lắp vòng lặp ReAct Agent Loop hoàn chỉnh | _(chưa có)_ | ⏳ Chưa làm |
+| **Mốc 1** | Chạy `python src/app.py` kiểm tra môi trường | Cập nhật import từ `get_weather/search_flights` → `get_salary_range, get_required_skills, get_career_roadmap`; thêm `re` cho parser; app khởi động đúng | ✅ Xong |
+| **Mốc 2** | `git pull` → lắp `run_baseline_chatbot()`, chạy thử | Hàm `run_baseline_chatbot()` gọi đúng 1 LLM call, in thống kê `Tool calls = 0`, chạy được toàn bộ 5 test cases | ✅ Xong |
+| **Mốc 3** | `git pull` → lắp vòng lặp ReAct Agent Loop hoàn chỉnh | Vòng lặp ReAct thực với: `_parse_action()` (regex), `_parse_final_answer()`, executor từ `AVAILABLE_TOOLS`, Guardrail `MAX_ITERATIONS=5`, `GUARDRAIL_FALLBACK_MESSAGE`, conversation history tích lũy | ✅ Xong |
 
 ---
 
@@ -52,10 +52,10 @@
 
 | Mốc | Nội dung yêu cầu | Nội dung đã làm | Trạng thái |
 |:----|:----------------|:----------------|:----------:|
-| **Mốc 1** | Điền Scoring Matrix (4 tiêu chí 1–5 điểm) vào `trace_eval.md` | _(chưa có)_ | ⏳ Chưa làm |
-| **Mốc 2** | Ghi phản hồi Chatbot Baseline (hallucination check) | _(chưa có)_ | 🔄 Chờ Role 4 |
-| **Mốc 3** | Trích xuất chuỗi `Thought → Action → Observation` | _(chưa có)_ | 🔄 Chờ Role 4 |
-| **Mốc 4** | Vẽ Hybrid Flowchart vào `docs/hybrid_flowchart.mermaid` | _(chưa có)_ | ⏳ Chưa làm |
+| **Mốc 1** | Điền Scoring Matrix (4 tiêu chí 1–5 điểm) vào `trace_eval.md` | Scoring Matrix đầy đủ: Multi-step Reasoning 5/5, Tool Interaction 5/5, Dynamic Decision 4/5, Long Horizon 4/5 → Tổng **18/20** | ✅ Xong |
+| **Mốc 2** | Ghi phản hồi Chatbot Baseline (hallucination check) | So sánh test #3: Baseline → safe fallback (không có số liệu); Agent → gọi tool, có bằng chứng Observation | ✅ Xong |
+| **Mốc 3** | Trích xuất chuỗi `Thought → Action → Observation` | Trace log đầy đủ cho test #3 (1 tool), #4 (2 tools), #5 (edge case). Bổ sung thêm phân tích thực tế từ Groq API (Rate limit 429 & Qwen `<think>` tag clash) | ✅ Xong |
+| **Mốc 4** | Vẽ Hybrid Flowchart vào `docs/hybrid_flowchart.mermaid` | Flowchart đầy đủ: Chatbot path (1 LLM call), ReAct Agent path (Thought→Action→Obs loop, Guardrail), Tool Registry (3 tools), Safe Fallback | ✅ Xong |
 
 ---
 
@@ -69,20 +69,20 @@
 | `config/test_cases.json` | 5 Test Cases về sự nghiệp | ✅ Hoàn thiện |
 | `src/tools.py` | 3 Tools tư vấn nghề nghiệp | ✅ Hoàn thiện |
 | `src/prompts.py` | Prompt ReAct & Guardrails | ✅ Hoàn thiện |
-| `src/app.py` | ReAct Agent Loop hoàn chỉnh | ⏳ Chưa làm |
-| `docs/trace_eval.md` | Báo cáo Trace & Scoring | ⏳ Chưa làm |
-| `docs/hybrid_flowchart.mermaid` | Flowchart phân luồng | ⏳ Chưa làm |
+| `src/app.py` | ReAct Agent Loop hoàn chỉnh | ✅ Hoàn thiện |
+| `docs/trace_eval.md` | Báo cáo Trace & Scoring | ✅ Hoàn thiện |
+| `docs/hybrid_flowchart.mermaid` | Flowchart phân luồng | ✅ Hoàn thiện |
 
 ---
 
 ## 📊 Tiến Độ Tổng
 
 ```
-Role 1 (test_cases.json) : ██████████  3/3 Mốc ✅  (Mốc 3 chờ Role 4 verify)
+Role 1 (test_cases.json) : ██████████  3/3 Mốc ✅  (Mốc 3 đã xác nhận qua Edge Case test)
 Role 2 (tools.py)        : ██████████  3/3 Mốc ✅
 Role 3 (prompts.py)      : ██████████  3/3 Mốc ✅
-Role 4 (app.py)          : ░░░░░░░░░░  0/3 Mốc ⏳
-Role 5 (trace_eval)      : ░░░░░░░░░░  0/4 Mốc ⏳
+Role 4 (app.py)          : ██████████  3/3 Mốc ✅
+Role 5 (trace_eval)      : ██████████  4/4 Mốc ✅
 
-Tổng: 9/16 Mốc hoàn thành (56.25%)
+Tổng: 16/16 Mốc hoàn thành (100%) 🏆
 ```

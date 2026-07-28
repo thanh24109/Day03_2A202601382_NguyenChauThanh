@@ -131,6 +131,42 @@ class OpenRouterProvider(BaseLLMProvider):
             return f"[OpenRouter Exception]: {str(e)}"
 
 
+class GroqProvider(BaseLLMProvider):
+    """Groq Provider (Llama 3, Mixtral, Qwen, etc. siêu tốc độ)"""
+    def __init__(self, api_key: str = None, model: str = None):
+        self.api_key = api_key or os.getenv("GROQ_API_KEY")
+        # Xóa các khoảng trắng dư thừa trong model string từ .env
+        env_model = os.getenv("LLM_MODEL", "").strip()
+        self.model_name = model or (env_model if env_model else "llama3-70b-8192")
+        
+    def generate(self, prompt: str, system_prompt: str = "") -> str:
+        if not self.api_key or self.api_key == "your_groq_api_key_here":
+            return "[Groq Error]: Chưa cấu hình GROQ_API_KEY trong file .env!"
+        try:
+            headers = {
+                "Authorization": f"Bearer {self.api_key.strip()}",
+                "Content-Type": "application/json"
+            }
+            messages = []
+            if system_prompt:
+                messages.append({"role": "system", "content": system_prompt})
+            messages.append({"role": "user", "content": prompt})
+            
+            payload = {
+                "model": self.model_name,
+                "messages": messages
+            }
+            # Sử dụng chuẩn OpenAI API tương thích của Groq
+            res = requests.post("https://api.groq.com/openai/v1/chat/completions", headers=headers, json=payload, timeout=30)
+            if res.status_code == 200:
+                data = res.json()
+                return data["choices"][0]["message"]["content"]
+            else:
+                return f"[Groq API Error {res.status_code}]: {res.text}"
+        except Exception as e:
+            return f"[Groq Exception]: {str(e)}"
+
+
 class MockProvider(BaseLLMProvider):
     """Offline Mock Provider (Cho bài test không cần kết nối API)"""
     def generate(self, prompt: str, system_prompt: str = "") -> str:
@@ -152,6 +188,8 @@ def get_llm_provider(provider_name: str = None) -> BaseLLMProvider:
         return AnthropicProvider()
     elif name == "openrouter":
         return OpenRouterProvider()
+    elif name == "groq":
+        return GroqProvider()
     else:
         return MockProvider()
 

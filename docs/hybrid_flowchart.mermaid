@@ -1,0 +1,63 @@
+---
+title: "Hybrid Flowchart — Chatbot vs ReAct Agent (Định Hướng Sự Nghiệp)"
+---
+flowchart TD
+    START([👤 Người dùng đặt câu hỏi]) --> CLASSIFY{🔍 Phân loại câu hỏi}
+
+    CLASSIFY -->|"🟢 Câu hỏi lý thuyết\n(Không cần dữ liệu thực tế)\nVD: 'Data Science là gì?'"| CHATBOT_PATH
+
+    CLASSIFY -->|"🟡 Câu hỏi cần dữ liệu\n(Lương, kỹ năng, lộ trình)\nVD: 'Lương DA tại HCM?'"| AGENT_PATH
+
+    %% ─── CHATBOT PATH ─────────────────────────────────────────────
+    subgraph CHATBOT_PATH ["💬 Chatbot Baseline Path"]
+        direction TB
+        CB1[📋 System Prompt nạp vào LLM] --> CB2[🤖 1 LLM Call]
+        CB2 --> CB3[✅ Final Answer\nDựa trên kiến thức có sẵn]
+    end
+
+    %% ─── REACT AGENT PATH ─────────────────────────────────────────
+    subgraph AGENT_PATH ["🧠 ReAct Agent Path"]
+        direction TB
+        A1[📋 ReAct System Prompt\n+ Câu hỏi] --> A2[🤖 LLM Call]
+        A2 --> A3{Parse Output}
+
+        A3 -->|"Tìm thấy\nAction: tool[args]"| A4[🛠️ Thực thi Tool]
+        A3 -->|"Tìm thấy\nFinal Answer:"| A7[✅ Final Answer\nCó bằng chứng Observation]
+        A3 -->|"Không parse được"| A5[⚠️ Lỗi parse\nObservation = thông báo lỗi]
+
+        A4 --> A6{Tool tồn tại?}
+        A6 -->|"✅ Có trong\nAVAILABLE_TOOLS"| T1[📊 Chạy Tool\nget_salary_range\nget_required_skills\nget_career_roadmap]
+        A6 -->|"❌ Không có\ntrong registry"| ERR[🚨 Lỗi: Tool không tồn tại\nObservation = danh sách tool hợp lệ]
+
+        T1 --> OBS[👁️ Observation\n= Kết quả thực tế từ Tool]
+        OBS --> APPEND[📝 Append vào\nConversation History]
+        ERR --> APPEND
+        A5 --> APPEND
+
+        APPEND --> CHECK{🛡️ Guardrail\nstep < MAX_ITERATIONS\n= 5?}
+        CHECK -->|"✅ Còn bước"| A2
+        CHECK -->|"❌ Hết bước\n= Guardrail Triggered"| GR[🛡️ Safe Fallback\nThông báo lịch sự\nKhông crash]
+    end
+
+    %% ─── TOOL REGISTRY ────────────────────────────────────────────
+    subgraph TOOLS ["🗂️ Tool Registry — src/tools.py"]
+        T_SAL["💰 get_salary_range\n(job_title, location)\n→ Mức lương thị trường"]
+        T_SKL["📚 get_required_skills\n(job_title)\n→ Top kỹ năng cần thiết"]
+        T_RDM["🗺️ get_career_roadmap\n(job_title)\n→ Lộ trình học tập"]
+    end
+
+    T1 -.-> TOOLS
+
+    %% ─── KẾT QUẢ ──────────────────────────────────────────────────
+    CB3 --> RESULT([📤 Trả lời cho người dùng])
+    A7 --> RESULT
+    GR --> RESULT
+
+    %% ─── STYLES ───────────────────────────────────────────────────
+    style CHATBOT_PATH fill:#e8f5e9,stroke:#4caf50,color:#1b5e20
+    style AGENT_PATH fill:#e3f2fd,stroke:#2196f3,color:#0d47a1
+    style TOOLS fill:#fff8e1,stroke:#ff9800,color:#e65100
+    style GR fill:#ffebee,stroke:#f44336,color:#b71c1c
+    style A7 fill:#c8e6c9,stroke:#4caf50
+    style CB3 fill:#c8e6c9,stroke:#4caf50
+    style RESULT fill:#f3e5f5,stroke:#9c27b0,color:#4a148c
