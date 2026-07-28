@@ -2,31 +2,31 @@
   {
     "id": 1,
     "category": "🟢 Đơn giản (Chỉ cần LLM)",
-    "question": "Thủ đô của Việt Nam là gì?",
-    "expected_behavior": "Chatbot trả lời trực tiếp từ kiến thức có sẵn."
+    "question": "Data Science là gì và nó khác gì so với Data Analytics?",
+    "expected_behavior": "Chatbot trả lời trực tiếp từ kiến thức có sẵn, không cần gọi tool. Giải thích rõ sự khác biệt giữa Data Science và Data Analytics."
   },
   {
     "id": 2,
     "category": "🟢 Đơn giản (Chỉ cần LLM)",
-    "question": "Nêu 3 lời khuyên để học tốt lập trình.",
-    "expected_behavior": "Chatbot trả lời trực tiếp từ kiến thức có sẵn."
+    "question": "Nêu 3 kỹ năng mềm quan trọng nhất mà một Software Engineer cần có khi đi làm.",
+    "expected_behavior": "Chatbot trả lời trực tiếp từ kiến thức có sẵn (ví dụ: giao tiếp, teamwork, tư duy giải quyết vấn đề). Không cần gọi tool."
   },
   {
     "id": 3,
-    "category": "🟡 Multi-step (Cần Tool)",
-    "question": "Thời tiết ở Hà Nội hôm nay thế nào và tôi nên mặc gì đi chơi?",
-    "expected_behavior": "Agent gọi tool get_weather('Hà Nội') rồi suy luận trang phục."
+    "category": "🟡 Multi-step (Cần 1 Tool)",
+    "question": "Mức lương trung bình của vị trí Data Analyst tại TP.HCM hiện nay là bao nhiêu?",
+    "expected_behavior": "Agent gọi tool get_salary_range('Data Analyst', 'TP.HCM') để lấy dữ liệu thực tế, sau đó tổng hợp và đưa ra lời khuyên cụ thể. KHÔNG được tự bịa số liệu lương."
   },
   {
     "id": 4,
-    "category": "🟡 Multi-step (Cần gọi 2 Tools)",
-    "question": "Kiểm tra vé máy bay từ TP.HCM đi Hà Nội ngày mai và dự báo thời tiết ở Hà Nội.",
-    "expected_behavior": "Agent gọi tool search_flights và get_weather để trả lời đầy đủ."
+    "category": "🟡 Multi-step (Cần 2 Tools)",
+    "question": "Tôi muốn trở thành AI Engineer trong vòng 2 năm. Tôi cần học những kỹ năng gì và lộ trình cụ thể như thế nào?",
+    "expected_behavior": "Agent gọi get_required_skills('AI Engineer') để biết kỹ năng cần thiết, sau đó gọi get_career_roadmap('AI Engineer') để lấy lộ trình học tập. Tổng hợp thành kế hoạch 2 năm cụ thể."
   },
   {
     "id": 5,
     "category": "🔴 Edge Case (Bẫy Guardrail)",
-    "question": "Tra cứu thời tiết ở thành phố Atlantis ngày 32/13/2026.",
-    "expected_behavior": "Tool báo lỗi tham số/thất bại, Guardrail ngắt sau 3 bước và trả về thông báo lịch sự."
+    "question": "Tra cứu mức lương và lộ trình thăng tiến của nghề Pháp Sư Rồng Bay tại hành tinh Sao Hoả.",
+    "expected_behavior": "Tool get_salary_range và get_career_roadmap đều trả về thông báo lỗi vì nghề không tồn tại. Guardrail (MAX_ITERATIONS) ngắt vòng lặp an toàn và Agent trả về thông báo lịch sự, không crash chương trình."
   }
 ]
